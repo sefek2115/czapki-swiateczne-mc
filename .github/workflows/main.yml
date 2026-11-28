@@ -1,0 +1,84 @@
+name: build
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Układa płaskie pliki w poprawną strukturę projektu
+      - name: Organize project files
+        run: |
+          mkdir -p src/main/java/dev/christmashats
+          mkdir -p src/main/resources
+
+          if [ -f ChristmasHats.java ]; then
+            mv ChristmasHats.java src/main/java/dev/christmashats/
+          fi
+
+          if [ -f fabric.mod.json ]; then
+            mv fabric.mod.json src/main/resources/
+          fi
+
+          # generator może leżeć luzem albo w tools/
+          if [ -f generate_hats.py ]; then
+            GEN=generate_hats.py
+          else
+            GEN=tools/generate_hats.py
+          fi
+          echo "Generator: $GEN"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # Generuje modele 3D, tekstury, definicje przedmiotów, receptury i nazwy
+      - name: Generate hat assets
+        run: |
+          pip install pillow
+          if [ -f generate_hats.py ]; then
+            python generate_hats.py
+          else
+            python tools/generate_hats.py
+          fi
+
+      - name: Show project structure
+        run: |
+          find . -type f \
+            -not -path './.git/*' -not -path './.github/*' | sort
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.5.1
+
+      - name: Build
+        run: gradle build --no-daemon
+
+      - name: Upload jar (Actions -> Artifacts)
+        uses: actions/upload-artifact@v4
+        with:
+          name: christmas-hats-jar
+          path: build/libs/*.jar
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/libs/*.jar
+          generate_release_notes: true
