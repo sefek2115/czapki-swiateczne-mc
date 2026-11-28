@@ -1,7 +1,7 @@
 package dev.christmashats;
 
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -34,8 +34,8 @@ public final class ChristmasHats implements ModInitializer {
         FROST_HAT = registerHat("frost_hat");
 
         List<Item> hats = List.of(SANTA_HAT, ELF_HAT, FROST_HAT);
-        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
-                .register(entries -> hats.forEach(entries::accept));
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
+                .register(output -> hats.forEach(output::accept));
     }
 
     private static Item registerHat(String name) {
