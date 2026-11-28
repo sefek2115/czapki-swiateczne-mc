@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": "minecraft:green_wool",
+    "R": "minecraft:red_wool"
+  },
+  "pattern": [
+    " G ",
+    "GGG",
+    "RRR"
+  ],
+  "result": {
+    "id": "christmashats:elf_hat",
+    "count": 1
+  }
+}

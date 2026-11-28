@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "christmashats",
+  "version": "${version}",
+  "name": "Christmas Hats",
+  "description": "Świąteczne czapki 3D noszone w slocie hełmu - bez ochrony, pasują na każdego skina.",
+  "authors": ["You"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.christmashats.ChristmasHats"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": "~26.1",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
